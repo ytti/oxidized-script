@@ -64,6 +64,7 @@ module Oxidized
       @@oxi ||= false
       if not @@oxi
         Oxidized.mgr = Manager.new
+        Oxidized.hooks = HookManager.from_config(Oxidized.config)
         @@oxi = true
       end
 
