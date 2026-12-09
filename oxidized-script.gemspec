@@ -19,7 +19,6 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'oxidized',    '~> 0.29'
   s.add_runtime_dependency 'slop',        '~> 4.6'
 
-  s.add_development_dependency 'bundler',             '~> 2.2'
   s.add_development_dependency 'rake',                '~> 13.0'
   s.add_development_dependency 'rubocop',             '~> 1.71.0'
   s.add_development_dependency 'rubocop-minitest',    '~> 0.36.0'
