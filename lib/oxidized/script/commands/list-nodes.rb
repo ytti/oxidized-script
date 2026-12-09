@@ -51,6 +51,7 @@ module Oxidized
 
         def initialize opts={}
           Oxidized.mgr = Manager.new
+          Oxidized.hooks = HookManager.from_config(Oxidized.config)
         end
 
       end
