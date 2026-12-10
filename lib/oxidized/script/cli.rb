@@ -98,7 +98,7 @@ module Oxidized
           opt.on       '--no-trim',   'Dont trim newlines and whitespace when running commands'
           opt.on '-v',  '--verbose',   'verbose output, e.g. show commands sent'
           opt.on '-d',  '--debug',     'turn on debugging'
-          opt.on :terse, 'display clean output'
+          opt.on       '--terse',     'display clean output'
 
           cmds.each do |cmd|
             if cmd[:class].respond_to? :cmdline
