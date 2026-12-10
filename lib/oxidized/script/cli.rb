@@ -176,7 +176,8 @@ module Oxidized
             next unless @group == node.group
           end
           if @ostype
-            puts " ... checking if #{node.name} matching ostype: #{@ostype}, node ostype is: #{node.model.to_s}" if loop_verbose
+            msg = " ... checking if #{node.name} matching ostype: #{@ostype}, node ostype is: #{node.model.to_s}"
+            puts msg if loop_verbose
             next unless node.model.to_s.match(/#{@ostype}/i)
           end
           if @regex
