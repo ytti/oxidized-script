@@ -110,13 +110,20 @@ run it, or paste its output, unless the user has confirmed that this is ok.
 ### Adding a subcommand
 
 Subcommands are discovered by `CLI#load_dynamic`: every file in
-`lib/oxidized/script/commands/` is required, and every class in
-`Oxidized::Script::Command` except `Base` becomes a `--<Name>` option. A
-subcommand class must:
+`lib/oxidized/script/commands/` is required, then every constant in
+`Oxidized::Script::Command` except `Base` is inspected and must provide `Name`
+and `Description`, which become a `--<Name>` option. Any other constant there
+(a helper class or module, a plain value) makes `oxs` fail at startup, so nest
+helpers inside the subcommand class or define them outside
+`Oxidized::Script::Command`.
+
+A subcommand class must:
 
 - live in `Oxidized::Script::Command` and inherit from `Base`;
 - define the constants `Name` (the option name) and `Description`;
-- define `self.run(opts)`, which receives `:args`, `:opts`, `:host` and `:cmd`;
+- define `self.run(opts)`, which receives `:args`, `:opts`, `:host` and `:cmd`.
+  `CLI#initialize` calls `run` before it assigns the host and command, so
+  `:host` and `:cmd` are always `nil`; positional arguments stay in `:args`;
 - optionally define `self.cmdline(slop, cli)` to register its own options
   (see `ListNodes`).
 
