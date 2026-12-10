@@ -1,3 +1,11 @@
 Gemfile.lock
 pkg
 *.swp
+*~
+
+*.gem
+
+## Environment normalization:
+/.bundle/
+/vendor/
+/lib/bundler/man/
