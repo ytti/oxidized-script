@@ -5,7 +5,7 @@ begin
   Oxidized::Script::CLI.new.run
 rescue => error
   warn "#{error}"
-  raise if Oxidized.config.debug
+  raise if ARGV.include?('-d') || ARGV.include?('--debug')
 
   exit 1
 end
