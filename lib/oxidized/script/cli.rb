@@ -56,6 +56,8 @@ module Oxidized
         @args, @opts = opts_parse load_dynamic
 
         Config.load(@opts)
+        # loading the full node list would otherwise delete backups of nodes missing from the source
+        Oxidized.config.output.clean_obsolete_nodes = false
 
         if @opts[:commands]
           Oxidized.config.vars.ssh_no_exec = true
