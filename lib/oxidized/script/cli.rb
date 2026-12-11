@@ -52,8 +52,6 @@ module Oxidized
 
         if @opts[:commands]
           Oxidized.config.vars.ssh_no_exec = true
-          # read once, before run forks, so every node gets the commands (stdin can only be read once)
-          @command_lines = read_commands @opts[:commands]
         end
 
         if @cmd_class
@@ -74,6 +72,9 @@ module Oxidized
           end
           raise NothingToDo, 'nothing to do, give command or -x' if not @cmd and not @opts[:commands]
           raise NothingToDo, 'nothing to do, no hosts matched' if get_hosts.empty?
+
+          # read once, before run forks, so every node gets the commands (stdin can only be read once)
+          @command_lines = read_commands @opts[:commands] if @opts[:commands]
         end
       end
 
