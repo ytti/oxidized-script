@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - -n/--nodes option to run commands on a list of nodes (@nickhilliard)
 - TODO.md - a list of future aspirations for some brave spirit with both time and willingness
+- prepare minitest / mocha test framework, following oxidized (@nickhilliard)
 
 ### Changed
 - require oxidized 0.38 or later (@nickhilliard)

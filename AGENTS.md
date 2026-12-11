@@ -84,6 +84,11 @@ run it, or paste its output, unless the user has confirmed that this is ok.
   `bundle exec rubocop` before finishing and fix offenses instead of disabling
   cops, unless a disable is clearly justified. Do not add new entries to
   `.rubocop_todo.yml` to silence offenses in code you wrote.
+- Read [.rubocop.yml](.rubocop.yml) before writing code; it sets the project's
+  formatting rules and limits (line length, method and block length, string
+  style) and you should write code that follows them. When changing it, edit
+  the existing entry for a cop rather than adding a second one: a duplicate key
+  silently replaces the earlier settings.
 - Strings: prefer `"double quotes"`; use `'single quotes'` to signal that string
   interpolation is intentionally not wanted (not enforced by RuboCop).
 - Max line length is 120.
@@ -129,15 +134,26 @@ A subcommand class must:
 
 ## Testing conventions
 
-There is no test suite yet. `rake test` runs `spec/**/*_spec.rb` with
-minitest. When adding tests:
+Tests use minitest with its spec syntax (`describe` / `it`) and mocha, as in
+Oxidized. `bundle exec rake test` runs `spec/**/*_spec.rb`. Each spec file
+starts with `require_relative 'spec_helper'`, which loads minitest, mocha,
+SimpleCov and `oxidized/script/cli`.
 
-- Add `minitest` (and `mocha` if needed) as development dependencies, using
-  the same version constraints as Oxidized's `oxidized.gemspec`.
-- Tests must never open a connection to a device. Stub `Oxidized::Node`, the
-  model and the input with mocha instead.
-- Do not depend on the developer's `~/.config/oxidized`; set up the
-  configuration the test needs (for example with a temporary `OXIDIZED_HOME`).
+- Tests must never open a connection to a device. Stub `Oxidized::Script`,
+  `Oxidized::Node`, `Oxidized::Nodes`, the model and the input with mocha
+  instead.
+- Do not depend on the developer's `~/.config/oxidized`: stub
+  `Oxidized::Config.load`, or set up the configuration the test needs (for
+  example with a temporary `OXIDIZED_HOME`).
+- `CLI#initialize` reads `ARGV` and calls `exit` for `--help`, `--dryrun` and
+  subcommands. Replace `ARGV` in `before`/`after` blocks, and handle `exit`
+  with `assert_raises(SystemExit)` or by stubbing it.
+- In group, regex, ostype and `--nodes` mode the CLI forks one process per
+  node. Mocha stubs set before the fork apply in the child, but expectations
+  and assertions made in the child are not reported back to the test, and
+  output a child writes itself is not captured by `assert_output`.
+- Oxidized's own spec helpers (e.g. `MockSsh`) are not shipped in the oxidized
+  gem; copy what is needed into `spec/`.
 
 ## Dependencies
 

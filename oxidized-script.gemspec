@@ -8,7 +8,7 @@ Gem::Specification.new do |s|
   s.homepage          = 'http://github.com/ytti/oxidized-script'
   s.summary           = 'cli + library for scripting network devices'
   s.description       = 'rancid clogin-like script to push configs to devices + library interface to do same'
-  s.files             = %x(git ls-files -z).split("\x0")
+  s.files             = %x(git ls-files -z).split("\x0").reject { |f| f.start_with?('spec/') }
   s.executables       = %w[oxs]
   s.require_path      = 'lib'
 
@@ -20,6 +20,8 @@ Gem::Specification.new do |s|
   s.add_dependency 'slop',        '~> 4.6'
 
   # Development dependencies follow oxidized's oxidized.gemspec.
+  s.add_development_dependency 'minitest',         '>= 5.18', '<7'
+  s.add_development_dependency 'mocha',            '>= 2.1', '<4'
   s.add_development_dependency 'rake',             '~> 13.0'
   s.add_development_dependency 'rubocop',          '~> 1.93.0'
   s.add_development_dependency 'rubocop-minitest', '~> 0.41.0'

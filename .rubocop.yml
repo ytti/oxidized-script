@@ -79,6 +79,8 @@ Style/HashTransformValues:
 
 Style/OneClassPerFile:
   Enabled: true
+  Exclude:
+   - spec/**/*.rb
 
 Style/RegexpLiteral:
   EnforcedStyle: slashes
@@ -120,6 +122,8 @@ Metrics/CyclomaticComplexity:
 # long and not very pretty
 Metrics/BlockLength:
   Max: 150
+  Exclude:
+   - spec/**/*_spec.rb
 
 Metrics/ParameterLists:
   Max: 6

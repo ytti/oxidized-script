@@ -14,8 +14,10 @@ task :test do
   Rake::TestTask.new do |t|
     t.libs << 'spec'
     t.test_files = FileList['spec/**/*_spec.rb']
-    t.warning = true
-    t.verbose = true
+    t.ruby_opts = ['-W:deprecated']
+    # Don't display warnings from code in the oxidized gem
+    t.warning = false
+    t.verbose = false
   end
 end
 
