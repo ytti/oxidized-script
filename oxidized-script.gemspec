@@ -16,7 +16,7 @@ Gem::Specification.new do |s|
 
   s.required_ruby_version = '>= 3.0'
 
-  s.add_dependency 'oxidized',    '~> 0.29'
+  s.add_dependency 'oxidized',    '~> 0.38'
   s.add_dependency 'slop',        '~> 4.6'
 
   # Development dependencies follow oxidized's oxidized.gemspec.

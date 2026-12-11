@@ -7,15 +7,20 @@ module Oxidized
       attr_accessor :cmd_class
       class CLIError < ScriptError; end
       class NothingToDo < ScriptError; end
+      class NodeFailure < ScriptError; end
 
       def run
         if @group or @regex or @ostype or @nodes.any?
           $stdout.sync = true
           nodes = get_hosts
           counter = @threads.to_i
+          failed = 0
           Signal.trap("CLD") { counter += 1 }
           nodes.each do |node|
-            Process.wait if counter <= 0
+            if counter <= 0
+              _pid, status = Process.wait2
+              failed += 1 unless status.success?
+            end
             puts "Forking " + node if @verbose
             counter -= 1
             fork {
@@ -23,20 +28,22 @@ module Oxidized
                 @host = node
                 connect
                 if @opts[:commands]
-                  puts "Running commands on #{node}:\n#{run_file @opts[:commands]}"
+                  puts "Running commands on #{node}:\n#{run_commands}"
                 elsif @cmd
                   puts "Running commands on #{node}:\n#{@oxs.cmd @cmd}"
                 end
               rescue => error
                 puts "We had the following error on node #{node}:\n#{error}"
+                exit 1
               end
             }
           end
-          Process.waitall
+          failed += Process.waitall.count { |_pid, status| !status.success? }
+          raise NodeFailure, "failed on #{failed} of #{nodes.size} nodes" if failed.positive?
         else
           connect
           if @opts[:commands]
-            puts run_file @opts[:commands]
+            puts run_commands
           elsif @cmd
             puts @oxs.cmd @cmd
           end
@@ -78,6 +85,9 @@ module Oxidized
           end
           raise NothingToDo, 'nothing to do, give command or -x' if not @cmd and not @opts[:commands]
           raise NothingToDo, 'nothing to do, no hosts matched' if get_hosts.empty?
+
+          # read once, before run forks, so every node gets the commands (stdin can only be read once)
+          @command_lines = read_commands @opts[:commands] if @opts[:commands]
         end
       end
 
@@ -136,12 +146,15 @@ module Oxidized
         @oxs = Script.new opts
       end
 
-      def run_file file
+      def read_commands file
+        file == '-' ? $stdin.readlines : File.readlines(file)
+      end
+
+      def run_commands
         out = ''
-        file = file == '-' ? $stdin : File.read(file)
-        file.each_line do |line|
+        @command_lines.each do |line|
           # line.sub!(/\\n/, "\n") # treat escaped newline as newline
-          line.chomp! unless @opts["no-trim"]
+          line = line.chomp unless @opts["no-trim"]
           out += @oxs.cmd line
         end
         out
