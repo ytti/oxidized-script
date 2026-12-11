@@ -97,8 +97,8 @@ module Oxidized
 
       def opts_parse cmds
         opts = Slop.parse do |opt|
-          opt.banner = "Usage: oxs [options] hostname [command]\n" \
-                       '       oxs [options] {-g group | -n nodes | --regex regex | -o ostype} [command]'
+          opt.banner = "Usage: oxs [options] hostname [command]\n       " \
+                       'oxs [options] {-g group | -n nodes | --regex regex | -o ostype} [command]'
           opt.on '-h', '--help', 'show usage' do
             puts opt
             exit
