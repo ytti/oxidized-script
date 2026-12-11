@@ -97,7 +97,8 @@ module Oxidized
 
       def opts_parse cmds
         opts = Slop.parse do |opt|
-          opt.banner = 'Usage: oxs [options] hostname [command]'
+          opt.banner = "Usage: oxs [options] hostname [command]\n" \
+                       '       oxs [options] {-g group | -n nodes | --regex regex | -o ostype} [command]'
           opt.on '-h', '--help', 'show usage' do
             puts opt
             exit
@@ -112,7 +113,7 @@ module Oxidized
           opt.string '-c', '--community', 'snmp community to use for discovery'
           opt.string '-g', '--group',     'group to run commands on (ios, junos, etc), specified in oxidized db'
           opt.array '-n', '--nodes',      'comma-separated list of nodes to run commands on, can be repeated'
-          opt.int '-r', '--threads',   'specify ammount of threads to use for running group', default: '1'
+          opt.int '-r', '--threads',   'specify amount of threads to use for running group', default: '1'
           opt.string       '--regex',    'run on all hosts that match the regexp'
           opt.on       '--dryrun',    'do a dry run on either groups or regexp to find matching hosts'
           opt.string       '--protocols','protocols to use, default "ssh, telnet"'

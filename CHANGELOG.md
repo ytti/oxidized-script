@@ -8,15 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - -n/--nodes option to run commands on a list of nodes (@nickhilliard)
 - TODO.md - a list of future aspirations for some brave spirit with both time and willingness
 
+### Changed
+- require oxidized 0.38 or later (@nickhilliard)
+- oxs exits with a non-zero status when it fails.  It previously always
+  exited 0, so scripts relying on that may need updating (@nickhilliard)
+
 ### Fixed
-- -x commands are read once before forking, so `-x -` (stdin) is sent to every node, not just the first
+- -x commands are read once before forking, so `-x -` (stdin) is sent to every node, not just the first (@nickhilliard)
 - crash on startup due to source_node_transform not being initialized (@nickhilliard,@sorano)
 - fixed --list-models (@nickhilliard)
 - return exception if group, regex, ostype or --nodes selection returns no hosts (@nickhilliard)
 - Remove Oxidized.setup_logger from CLI initialization (@nickhilliard)
-- exit with a non-zero status when oxs fails, including when any node fails in group, regex or ostype mode
-- don't delete backups of obsolete nodes from oxidized output when output.clean_obsolete_nodes is enabled  (@nickhilliard)
-- fix incorrect stack trace for bogus command-line options
+- don't delete backups of obsolete nodes from oxidized output when output.clean_obsolete_nodes is enabled (@nickhilliard)
+- fix incorrect stack trace for bogus command-line options (@nickhilliard)
 
 ## [0.7.0 - 2025-01-21]
 

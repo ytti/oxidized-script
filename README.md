@@ -29,7 +29,11 @@ ICMP redirect cache is empty
 %IPv4 CEF not running
 
 [nertwork@lan-login2 ~]% oxs --verbose --group ios --threads 4 --regex ^test 'show vrf'
-running list for hosts in group: ios and matching: ^test
+running list for hosts
+ - in group: ios
+ - (and) matching: ^test
+Forking test-node-1
+Running commands on test-node-1:
 ## HOST - test-node-1
 ## OXS - show vrf
 Name                             Default RD          Protocols   Interfaces
@@ -43,26 +47,28 @@ Running commands on test-node-2:
 
 [fisakytt@lan-login1 ~]% oxs --help
 Usage: oxs [options] hostname [command]
-    -m, --model            host model (ios, junos, etc), otherwise discovered from Oxidized source
-    -o, --ostype           OS Type (ios, junos, etc)
-    -x, --commands         commands file to be sent
-    -u, --username         username to use
-    -p, --password         password to use
-    -t, --timeout          timeout value to use
-    -e, --enable           enable password to use
-    -c, --community        snmp community to use for discovery
-    -g, --group            group to run commands on (ios, junos, etc), specified in oxidized db
-    -n, --nodes            comma-separated list of nodes to run commands on, can be repeated
-    -r, --threads          specify ammount of threads to use for running group (default: 1)
-        --regex            run on all hosts that match the regexp
-        --dryrun           do a dry run on either groups or regexp to find matching hosts
-        --protocols        protocols to use, default "ssh, telnet"
-    -v, --verbose          verbose output, e.g. show commands sent
-    -d, --debug            turn on debugging
-        --terse            display clean output
-        --list-models      list supported models
-        --list-nodes       list nodes in oxidized source
-    -h, --help             Display this help message.
+       oxs [options] {-g group | -n nodes | --regex regex | -o ostype} [command]
+    -h, --help       show usage
+    -m, --model      host model (ios, junos, etc), otherwise discovered from Oxidized source
+    -o, --ostype     OS Type (ios, junos, etc)
+    -x, --commands   commands file to be sent
+    -u, --username   username to use
+    -p, --password   password to use
+    -t, --timeout    timeout value to use
+    -e, --enable     enable password to use
+    -c, --community  snmp community to use for discovery
+    -g, --group      group to run commands on (ios, junos, etc), specified in oxidized db
+    -n, --nodes      comma-separated list of nodes to run commands on, can be repeated
+    -r, --threads    specify amount of threads to use for running group
+    --regex          run on all hosts that match the regexp
+    --dryrun         do a dry run on either groups or regexp to find matching hosts
+    --protocols      protocols to use, default "ssh, telnet"
+    --no-trim        Dont trim newlines and whitespace when running commands
+    -v, --verbose    verbose output, e.g. show commands sent
+    -d, --debug      turn on debugging
+    --terse          display clean output
+    --list-nodes     list nodes in oxidized source
+    --list-models    list supported models
 [fisakytt@lan-login1 ~]% 
 
 
@@ -89,7 +95,3 @@ Vlan    Mac Address       Type        Ports
  101    44d3.ca4c.383e    DYNAMIC     Gi0/1
 [fisakytt@lan-login1 ~]% 
 ```
-
-## TODO
-  * Interactive use?
-  * Tests+docs, as always :(
