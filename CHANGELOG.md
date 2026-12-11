@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - -n/--nodes option to run commands on a list of nodes (@nickhilliard)
 - TODO.md - a list of future aspirations for some brave spirit with both time and willingness
 - prepare minitest / mocha test framework, following oxidized (@nickhilliard)
+- unit tests for the CLI, Oxidized::Script, Forker and --list-models (@nickhilliard)
 
 ### Changed
 - require oxidized 0.38 or later (@nickhilliard)

@@ -148,7 +148,8 @@ SimpleCov and `oxidized/script/cli`.
 
 - Tests must never open a connection to a device. Stub `Oxidized::Script`,
   `Oxidized::Node`, `Oxidized::Nodes`, the model and the input with mocha
-  instead.
+  instead. `spec/cli_spec.rb` (`FakeScript`) and `spec/script_spec.rb`
+  (`FakeInput`, `FakeModel`, `FakeNode`) have stand-ins to reuse.
 - Do not depend on the developer's `~/.config/oxidized`: stub
   `Oxidized::Config.load`, or set up the configuration the test needs (for
   example with a temporary `OXIDIZED_HOME`).
