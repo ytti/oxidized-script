@@ -1,13 +1,17 @@
 require_relative 'spec_helper'
 require 'stringio'
+require 'timeout'
 
 describe Oxidized::Script::Forker do
   before do
     @out = StringIO.new
   end
 
+  # fail instead of hanging if the parent loop never finishes
   def run_forker(items, limit: 2, verbose: false, &block)
-    Oxidized::Script::Forker.new(limit: limit, verbose: verbose, out: @out).run(items, &block)
+    Timeout.timeout(30) do
+      Oxidized::Script::Forker.new(limit: limit, verbose: verbose, out: @out).run(items, &block)
+    end
   end
 
   # every "start <item>" line must be followed by that item's lines only, up to its "end <item>" line
@@ -147,6 +151,42 @@ describe Oxidized::Script::Forker do
     report_writer.close
 
     _(report.read.to_f).must_be :<, 1.0
+  end
+
+  it 'keeps reading other children while one closes its pipe early and keeps running' do
+    report, report_writer = IO.pipe
+    started = Time.now
+    run_forker(%w[closes_early busy], limit: 2) do |item, io|
+      if item == 'closes_early'
+        io.puts 'done'
+        io.close
+        sleep 1.5
+      else
+        sleep 0.2
+        io.write 'x' * 400_000 # needs the parent to keep reading the pipe
+        report_writer.puts Time.now - started
+      end
+    end
+    report_writer.close
+
+    _(report.read.to_f).must_be :<, 1.0
+  end
+
+  it 'counts a child against the limit until it has exited' do
+    report, report_writer = IO.pipe
+    started = Time.now
+    run_forker(%w[first second], limit: 1) do |item, io|
+      report_writer.puts "#{item} #{Time.now - started}"
+      io.close
+      sleep 0.5 if item == 'first'
+    end
+    report_writer.close
+
+    _(report.read[/second (\S+)/, 1].to_f).must_be :>=, 0.5
+  end
+
+  it 'does not count a child that closes its pipe itself as failed' do
+    _(run_forker(%w[a]) { |_item, io| io.close }).must_equal 0
   end
 
   it 'runs no more than limit children at once' do
