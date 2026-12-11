@@ -10,9 +10,9 @@ module Oxidized
       class NodeFailure < ScriptError; end
 
       def run
-        if @group or @regex or @ostype or @nodes.any?
+        if multi_host?
           $stdout.sync = true
-          nodes = get_hosts
+          nodes = @hosts
           counter = @threads.to_i
           failed = 0
           Signal.trap("CLD") { counter += 1 }
@@ -69,22 +69,24 @@ module Oxidized
           if @nodes.any? and (@group or @regex or @ostype)
             raise CLIError, '--nodes cannot be combined with --group, --regex or --ostype'
           end
-          if @group or @regex or @ostype or @nodes.any?
+          if multi_host?
             @cmd = @args.shift
           else
             @host = @args.shift
             @cmd  = @args.shift if @args
           end
           @oxs  = nil
-          if not @host and not @group and not @ostype and not @regex and @nodes.empty?
-            raise NothingToDo, 'no host given'
-          end
+          raise NothingToDo, 'no host given' if not @host and not multi_host?
           if @dryrun
             puts get_hosts
             exit
           end
           raise NothingToDo, 'nothing to do, give command or -x' if not @cmd and not @opts[:commands]
-          raise NothingToDo, 'nothing to do, no hosts matched' if get_hosts.empty?
+          if multi_host?
+            # only the multi-host modes need the full node list
+            @hosts = get_hosts
+            raise NothingToDo, 'nothing to do, no hosts matched' if @hosts.empty?
+          end
 
           # read once, before run forks, so every node gets the commands (stdin can only be read once)
           @command_lines = read_commands @opts[:commands] if @opts[:commands]
@@ -135,6 +137,10 @@ module Oxidized
         @regex = opts[:regex]
         @nodes = opts[:nodes].map(&:strip).reject(&:empty?).uniq
         [opts.arguments, opts]
+      end
+
+      def multi_host?
+        @group or @regex or @ostype or @nodes.any?
       end
 
       def connect
