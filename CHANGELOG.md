@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - require oxidized 0.38 or later (@nickhilliard)
 - oxs exits with a non-zero status when it fails.  It previously always
   exited 0, so scripts relying on that may need updating (@nickhilliard)
+- errors from individual nodes in group, regex, ostype or --nodes mode are printed to stderr instead of stdout (@nickhilliard)
 
 ### Fixed
 - -x commands are read once before forking, so `-x -` (stdin) is sent to every node, not just the first (@nickhilliard)
@@ -22,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Remove Oxidized.setup_logger from CLI initialization (@nickhilliard)
 - don't delete backups of obsolete nodes from oxidized output when output.clean_obsolete_nodes is enabled (@nickhilliard)
 - fix incorrect stack trace for bogus command-line options (@nickhilliard)
+- output from nodes run in parallel (--threads) no longer gets interleaved (@nickhilliard)
+- --threads 0 or less no longer fails with "No child processes"; it is treated as 1 (@nickhilliard)
 
 ## [0.7.0 - 2025-01-21]
 

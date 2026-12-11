@@ -1,5 +1,6 @@
 module Oxidized
   require_relative 'script'
+  require_relative 'forker'
   require 'slop'
 
   class Script
@@ -11,35 +12,9 @@ module Oxidized
 
       def run
         if multi_host?
-          $stdout.sync = true
-          nodes = @hosts
-          counter = @threads.to_i
-          failed = 0
-          Signal.trap("CLD") { counter += 1 }
-          nodes.each do |node|
-            if counter <= 0
-              _pid, status = Process.wait2
-              failed += 1 unless status.success?
-            end
-            puts "Forking " + node if @verbose
-            counter -= 1
-            fork {
-              begin
-                @host = node
-                connect
-                if @opts[:commands]
-                  puts "Running commands on #{node}:\n#{run_commands}"
-                elsif @cmd
-                  puts "Running commands on #{node}:\n#{@oxs.cmd @cmd}"
-                end
-              rescue => error
-                puts "We had the following error on node #{node}:\n#{error}"
-                exit 1
-              end
-            }
-          end
-          failed += Process.waitall.count { |_pid, status| !status.success? }
-          raise NodeFailure, "failed on #{failed} of #{nodes.size} nodes" if failed.positive?
+          forker = Forker.new(limit: @threads, verbose: @verbose)
+          failed = forker.run(@hosts) { |node, out| run_node node, out }
+          raise NodeFailure, "failed on #{failed} of #{@hosts.size} nodes" if failed.positive?
         else
           connect
           if @opts[:commands]
@@ -51,6 +26,17 @@ module Oxidized
       end
 
       private
+
+      # runs in a child forked by Forker; output goes to the pipe, errors to stderr
+      def run_node node, out
+        @host = node
+        connect
+        output = @opts[:commands] ? run_commands : @oxs.cmd(@cmd)
+        out.puts "Running commands on #{node}:\n#{output}"
+      rescue => error
+        warn "We had the following error on node #{node}:\n#{error}"
+        exit 1
+      end
 
       def initialize
         @args, @opts = opts_parse load_dynamic

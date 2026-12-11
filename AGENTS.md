@@ -16,8 +16,11 @@ Layout:
 
 - [bin/oxs](bin/oxs) – CLI entry point.
 - [lib/oxidized/script/cli.rb](lib/oxidized/script/cli.rb) – option parsing
-  (Slop 4), host selection (`--group`, `--regex`, `--ostype`) and forking one
-  process per host.
+  (Slop 4), host selection (`--group`, `--regex`, `--ostype`, `--nodes`) and
+  running commands on each host.
+- [lib/oxidized/script/forker.rb](lib/oxidized/script/forker.rb) –
+  `Oxidized::Script::Forker`: runs one forked process per host, at most
+  `--threads` at a time, and prints each host's output in one piece.
 - [lib/oxidized/script/script.rb](lib/oxidized/script/script.rb) –
   `Oxidized::Script`, the library API: resolves a node, connects and runs
   commands.
@@ -108,9 +111,13 @@ run it, or paste its output, unless the user has confirmed that this is ok.
 - `Oxidized::Script.new` and `#cmd` are a public library API (see the README
   example). Keep them backward compatible; unknown option keys raise
   `InvalidOption`.
-- In group, regex and ostype modes `oxs` forks one process per host. Anything
-  read once for all hosts (for example a commands file or stdin) must be read
-  in the parent before forking.
+- In group, regex, ostype and `--nodes` modes `oxs` forks one process per host
+  through `Forker`. Anything read once for all hosts (for example a commands
+  file or stdin) must be read in the parent before forking.
+- In `Forker`, the parent must never block on a single child (no blocking
+  reads or waits on one child's pipe or process): that would stop other hosts
+  from running in parallel. Children may write their output in any number of
+  pieces.
 
 ### Adding a subcommand
 
