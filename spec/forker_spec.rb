@@ -131,6 +131,24 @@ describe Oxidized::Script::Forker do
     _(finished).must_equal %w[fast1 fast2 fast3 slow]
   end
 
+  it 'keeps reading other children while one is slow to exit' do
+    report, report_writer = IO.pipe
+    started = Time.now
+    run_forker(%w[slow_exit busy], limit: 2) do |item, io|
+      if item == 'slow_exit'
+        at_exit { sleep 1.5 } # e.g. a slow at_exit handler, after the output is complete
+        io.puts 'done'
+      else
+        sleep 0.2
+        io.write 'x' * 400_000 # needs the parent to keep reading the pipe
+        report_writer.puts Time.now - started
+      end
+    end
+    report_writer.close
+
+    _(report.read.to_f).must_be :<, 1.0
+  end
+
   it 'runs no more than limit children at once' do
     started = Time.now
     run_forker(%w[a b c], limit: 1) { |_item, _io| sleep 0.2 }

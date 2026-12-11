@@ -38,7 +38,9 @@ module Oxidized
               begin
                 yield item, writer
               ensure
-                writer.close
+                # flush, don't close: the pipe then reaches EOF only when the child
+                # exits (after its at_exit handlers), so reaping it below is immediate
+                writer.flush
               end
             end
             # close the parent's write end, or the reader never sees EOF
