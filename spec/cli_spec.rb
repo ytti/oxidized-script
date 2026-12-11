@@ -1,4 +1,5 @@
 require_relative 'spec_helper'
+require 'oxidized/script/commands/list-nodes'
 require 'stringio'
 require 'tempfile'
 
