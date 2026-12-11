@@ -7,15 +7,20 @@ module Oxidized
       attr_accessor :cmd_class
       class CLIError < ScriptError; end
       class NothingToDo < ScriptError; end
+      class NodeFailure < ScriptError; end
 
       def run
         if @group or @regex or @ostype
           $stdout.sync = true
           nodes = get_hosts
           counter = @threads.to_i
+          failed = 0
           Signal.trap("CLD") { counter += 1 }
           nodes.each do |node|
-            Process.wait if counter <= 0
+            if counter <= 0
+              Process.wait
+              failed += 1 unless $?.success?
+            end
             puts "Forking " + node if @verbose
             counter -= 1
             fork {
@@ -29,10 +34,12 @@ module Oxidized
                 end
               rescue => error
                 puts "We had the following error on node #{node}:\n#{error}"
+                exit 1
               end
             }
           end
-          Process.waitall
+          failed += Process.waitall.count { |_pid, status| !status.success? }
+          raise NodeFailure, "failed on #{failed} of #{nodes.size} nodes" if failed.positive?
         else
           connect
           if @opts[:commands]
