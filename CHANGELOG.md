@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - TODO.md - a list of future aspirations for some brave spirit with both time and willingness
 
 ### Fixed
+- -x commands are read once before forking, so `-x -` (stdin) is sent to every node, not just the first
 - crash on startup due to source_node_transform not being initialized (@nickhilliard,@sorano)
 - fixed --list-models (@nickhilliard)
 - return exception if host specification line returns no hosts (@nickhilliard)
