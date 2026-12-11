@@ -58,6 +58,7 @@ module Oxidized
           @cmd_class.run :args=>@args, :opts=>@opts, :host=>@host, :cmd=>@cmd
           exit 0
         else
+          raise CLIError, '--nodes given without any node names' if @opts.nodes? and @nodes.empty?
           if @nodes.any? and (@group or @regex or @ostype)
             raise CLIError, '--nodes cannot be combined with --group, --regex or --ostype'
           end
