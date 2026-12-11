@@ -5,6 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- -n/--nodes option to run commands on a list of nodes (@nickhilliard)
 - TODO.md - a list of future aspirations for some brave spirit with both time and willingness
 
 ### Fixed
