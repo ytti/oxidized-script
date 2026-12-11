@@ -9,7 +9,7 @@ module Oxidized
       class NothingToDo < ScriptError; end
 
       def run
-        if @group or @regex or @ostype
+        if @group or @regex or @ostype or @nodes.any?
           $stdout.sync = true
           nodes = get_hosts
           counter = @threads.to_i
@@ -58,14 +58,19 @@ module Oxidized
           @cmd_class.run :args=>@args, :opts=>@opts, :host=>@host, :cmd=>@cmd
           exit 0
         else
-          if @group or @regex or @ostype
+          if @nodes.any? and (@group or @regex or @ostype)
+            raise CLIError, '--nodes cannot be combined with --group, --regex or --ostype'
+          end
+          if @group or @regex or @ostype or @nodes.any?
             @cmd = @args.shift
           else
             @host = @args.shift
             @cmd  = @args.shift if @args
           end
           @oxs  = nil
-          raise NothingToDo, 'no host given' if not @host and not @group and not @ostype and not @regex
+          if not @host and not @group and not @ostype and not @regex and @nodes.empty?
+            raise NothingToDo, 'no host given'
+          end
           if @dryrun
             puts get_hosts
             exit
@@ -91,6 +96,7 @@ module Oxidized
           opt.string '-e', '--enable',    'enable password to use'
           opt.string '-c', '--community', 'snmp community to use for discovery'
           opt.string '-g', '--group',     'group to run commands on (ios, junos, etc), specified in oxidized db'
+          opt.array '-n', '--nodes',      'comma-separated list of nodes to run commands on, can be repeated'
           opt.int '-r', '--threads',   'specify ammount of threads to use for running group', default: '1'
           opt.string       '--regex',    'run on all hosts that match the regexp'
           opt.on       '--dryrun',    'do a dry run on either groups or regexp to find matching hosts'
@@ -116,6 +122,7 @@ module Oxidized
         @verbose = opts[:verbose]
         @dryrun = opts[:dryrun]
         @regex = opts[:regex]
+        @nodes = opts[:nodes].map(&:strip).reject(&:empty?).uniq
         [opts.arguments, opts]
       end
 
@@ -156,6 +163,8 @@ module Oxidized
       end
 
       def get_hosts
+        return @nodes if @nodes.any?
+
         puts "running list for hosts" if @verbose
         if @group
           puts " - in group: #{@group}" if @verbose

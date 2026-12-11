@@ -35,6 +35,12 @@ running list for hosts in group: ios and matching: ^test
 Name                             Default RD          Protocols   Interfaces
   mgmtVRF                          <not set>           ipv4,ipv6   Fa1
 
+[nertwork@lan-login2 ~]% oxs --nodes test-node-1,test-node-2 'show clock'
+Running commands on test-node-1:
+11:37:10.843 UTC Fri Dec 11 2026
+Running commands on test-node-2:
+11:37:16.307 UTC Fri Dec 11 2026
+
 [fisakytt@lan-login1 ~]% oxs --help
 Usage: oxs [options] hostname [command]
     -m, --model            host model (ios, junos, etc), otherwise discovered from Oxidized source
@@ -46,6 +52,7 @@ Usage: oxs [options] hostname [command]
     -e, --enable           enable password to use
     -c, --community        snmp community to use for discovery
     -g, --group            group to run commands on (ios, junos, etc), specified in oxidized db
+    -n, --nodes            comma-separated list of nodes to run commands on, can be repeated
     -r, --threads          specify ammount of threads to use for running group (default: 1)
         --regex            run on all hosts that match the regexp
         --dryrun           do a dry run on either groups or regexp to find matching hosts
