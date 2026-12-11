@@ -14,7 +14,7 @@ describe Oxidized::Script::CLI do
   before do
     @argv = ARGV.dup
     @stdin = $stdin
-    Oxidized.asetus = Asetus.new
+    Oxidized.asetus = Asetus.new(load: false)
     Oxidized::Config.stubs(:load)
   end
 

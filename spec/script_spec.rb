@@ -32,7 +32,7 @@ FakeNode = Struct.new(:auth, :input, :model)
 
 describe Oxidized::Script do
   before do
-    Oxidized.asetus = Asetus.new
+    Oxidized.asetus = Asetus.new(load: false)
     @node = FakeNode.new({ username: 'source-user', password: 'source-pass' }, [FakeInput], FakeModel.new)
   end
 
@@ -51,6 +51,8 @@ describe Oxidized::Script do
 
   it 'raises NoNode for a host that is not in the source' do
     Oxidized::Nodes.stubs(:new).returns([])
+    # without corona, oxs does not try SNMP discovery; make sure it never does here
+    Oxidized::Script.any_instance.stubs(:require).with('corona').raises(LoadError)
 
     assert_raises(Oxidized::Script::NoNode) { Oxidized::Script.new(host: 'r1') }
   end
