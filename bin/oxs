@@ -6,4 +6,6 @@ begin
 rescue => error
   warn "#{error}"
   raise if Oxidized.config.debug
+
+  exit 1
 end
