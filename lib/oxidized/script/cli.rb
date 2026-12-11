@@ -18,8 +18,8 @@ module Oxidized
           Signal.trap("CLD") { counter += 1 }
           nodes.each do |node|
             if counter <= 0
-              Process.wait
-              failed += 1 unless $?.success?
+              _pid, status = Process.wait2
+              failed += 1 unless status.success?
             end
             puts "Forking " + node if @verbose
             counter -= 1
