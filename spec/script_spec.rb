@@ -69,12 +69,19 @@ describe Oxidized::Script do
     _(@node.auth).must_equal({ username: 'user', password: 'pass' })
   end
 
-  it 'sets the enable password, timeout and protocols in the configuration' do
+  it 'sets the timeout on the node, overriding the configuration' do
     Oxidized::Nodes.stubs(:new).returns([@node])
-    Oxidized::Script.new(host: 'r1', enable: 'secret', timeout: 7, protocols: 'telnet')
+    Oxidized::Script.new(host: 'r1', timeout: 7)
+
+    _(@node.instance_variable_get(:@timeout)).must_equal 7
+    _(Oxidized.config.has_key?('timeout')).must_equal false
+  end
+
+  it 'sets the enable password and protocols in the configuration' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1', enable: 'secret', protocols: 'telnet')
 
     _(Oxidized.config.vars.enable).must_equal 'secret'
-    _(Oxidized.config.timeout).must_equal 7
     _(Oxidized.config.input.default).must_equal 'telnet'
   end
 

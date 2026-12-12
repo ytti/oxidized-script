@@ -84,10 +84,12 @@ module Oxidized
         raise NoNode, 'node not found' unless node
         @node = Node.new :name=>@host, :model=>node[:model]
       end
+      # Node has no writer for its timeout, which it resolves when it is built,
+      # giving a group or model timeout priority over the global one
+      @node.instance_variable_set(:@timeout, timeout) if timeout
       @node.auth[:username] = username if username
       @node.auth[:password] = password if password
       Oxidized.config.vars.enable = enable if enable
-      Oxidized.config.timeout = timeout if timeout
       @model = @node.model
       @input = nil
       connect

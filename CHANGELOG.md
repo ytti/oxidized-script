@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - fix incorrect stack trace for bogus command-line options (@nickhilliard)
 - output from nodes run in parallel (--threads) no longer gets interleaved (@nickhilliard)
 - --threads 0 or less no longer fails with "No child processes"; it is treated as 1 (@nickhilliard)
+- -t/--timeout was not applied correctly in the code (@nickhilliard)
 
 ## [0.7.0 - 2025-01-21]
 
