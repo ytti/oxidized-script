@@ -5,7 +5,13 @@ begin
   Oxidized::Script::CLI.new.run
 rescue => error
   warn "#{error}"
-  raise if ARGV.include?('-d') || ARGV.include?('--debug')
+  # an invalid option fails before the configuration is loaded; don't load it here
+  debug = if Oxidized.config_loaded?
+            Oxidized.config.debug # also set by -d, alone or combined (-dv)
+          else
+            ARGV.include?('-d') || ARGV.include?('--debug')
+          end
+  raise if debug
 
   exit 1
 end
