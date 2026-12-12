@@ -57,6 +57,26 @@ describe Oxidized::Script do
     Oxidized::Script.new(host: 'r1', model: 'ios')
   end
 
+  it 'works without loading the Oxidized configuration first' do
+    Oxidized.remove_class_variable(:@@asetus)
+    # the first Oxidized::Script sets up the hooks from the configuration
+    Oxidized::Script.remove_class_variable(:@@oxi) if Oxidized::Script.class_variable_defined?(:@@oxi)
+    # Oxidized loads it on first use; the real Config.load sets Oxidized.asetus
+    Oxidized::Config.expects(:load).with { Oxidized.asetus = Asetus.new(load: false) }
+    Oxidized::Nodes.stubs(:new).returns([@node])
+
+    _(Oxidized::Script.new(host: 'r1').cmd('show version')).must_equal "show version output\n"
+  end
+
+  it 'keeps a configuration that has already been loaded' do
+    Oxidized.config.timeout = 42
+    Oxidized::Config.expects(:load).never
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1')
+
+    _(Oxidized.config.timeout).must_equal 42
+  end
+
   it 'raises NoNode for a host that is not in the source' do
     Oxidized::Nodes.stubs(:new).returns([])
     # without corona, oxs does not try SNMP discovery; make sure it never does here

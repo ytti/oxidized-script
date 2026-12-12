@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - unit tests for the CLI, Oxidized::Script, Forker and --list-models (@nickhilliard)
 
 ### Changed
-- require oxidized 0.38 or later, up to and including 1.x (@nickhilliard)
+- require oxidized 1.x (@nickhilliard)
 - -o/--ostype selects nodes whose model is exactly the one given, ignoring case: ios no longer also matches iosxr, and it is no longer a regular expression. Give several models separated by commas or by repeating -o, e.g. -o ios,iosxr (@nickhilliard)
 - -u/-p: with credentials lists in Oxidized (ytti/oxidized#3993), set the credentials with `Node#credentials=`; older Oxidized versions still use `auth[:username]` and `auth[:password]` (@kamahat)
 - oxs exits with a non-zero status when it fails.  It previously always
@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - errors from individual nodes in group, regex, ostype or --nodes mode are printed to stderr instead of stdout (@nickhilliard)
 
 ### Fixed
+- library use of Oxidized::Script no longer needs Oxidized::Config.load or fails with "uninitialized class variable @@asetus", as Oxidized 1.0 and later load their configuration on first use (#1, #3) (@nickhilliard)
 - -x commands are read once before forking, so `-x -` (stdin) is sent to every node, not just the first (@nickhilliard)
 - crash on startup due to source_node_transform not being initialized (@nickhilliard,@sorano)
 - fixed --list-models (@nickhilliard)

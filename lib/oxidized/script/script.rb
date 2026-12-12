@@ -45,6 +45,10 @@ module Oxidized
     # @option opts [String]  :community community to use for discovery
     # @option opts [String]  :protocols protocols to use to connect, default "ssh ,telnet"
     # @option opts [boolean] :verbose   extra output, e.g. show command given in output
+    # Oxidized loads its configuration on first use. To load it differently,
+    # call Oxidized::Config.load before creating the object.
+    # :protocols is written to Oxidized's global configuration, so it applies to
+    # the whole process.
     # @yieldreturn [self] if called in block, returns self and disconnnects session after exiting block
     # @return [void]
     def initialize opts, &block

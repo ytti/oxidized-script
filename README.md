@@ -123,8 +123,6 @@ commands change the configuration. Write it to a file instead, for example
 
 require 'oxidized/script'
 
-Oxidized::Config.load
-
 Oxidized::Script.new(:host=>'62.236.123.199') do |oxs|
   puts oxs.cmd 'show mac address-table dynamic vlan 101'
 end
@@ -137,3 +135,10 @@ Vlan    Mac Address       Type        Ports
  101    44d3.ca4c.383e    DYNAMIC     Gi0/1
 [fisakytt@lan-login1 ~]% 
 ```
+
+Oxidized loads its configuration (`~/.config/oxidized/config`, or
+`$OXIDIZED_HOME/config`) when it is first used. To load it differently, call
+`Oxidized::Config.load` yourself before creating the object.
+
+Oxidized keeps its configuration in one global object, so `:protocols` applies
+to the whole process, not just to one `Oxidized::Script` object.
