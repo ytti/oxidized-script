@@ -123,6 +123,12 @@ describe Oxidized::Script::CLI do
       assert_output("core1\n") { assert_raises(SystemExit) { cli('--dryrun', '-g', 'core', '-o', 'ios') } }
     end
 
+    it 'refuses --dryrun without --group, --nodes, --regex or --ostype' do
+      Oxidized::Nodes.expects(:new).never
+      err = assert_raises(Oxidized::Script::CLI::CLIError) { cli('--dryrun', 'r1') }
+      _(err.message).must_match(/--dryrun needs/)
+    end
+
     it 'uses --nodes as given, stripped and without duplicates, without loading the source' do
       Oxidized::Nodes.expects(:new).never
       assert_output("a\nb\nc\n") { assert_raises(SystemExit) { cli('--dryrun', '-n', 'a, b,,a', '--nodes', 'c') } }

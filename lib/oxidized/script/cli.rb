@@ -57,6 +57,9 @@ module Oxidized
           if @nodes.any? and (@group or @regex or @ostype)
             raise CLIError, '--nodes cannot be combined with --group, --regex or --ostype'
           end
+          if @dryrun and not multi_host?
+            raise CLIError, '--dryrun needs --group, --nodes, --regex or --ostype'
+          end
           if multi_host?
             @cmd = @args.shift
           else
