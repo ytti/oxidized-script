@@ -15,14 +15,18 @@ module Oxidized
       # @param limit [Integer] maximum number of children running at once; values below 1 are treated as 1
       # @param verbose [Boolean] print "Forking <item>" when a child is started
       # @param out [IO] where the children's output is written
-      def initialize(limit:, verbose: false, out: $stdout)
-        @limit   = [limit.to_i, 1].max
-        @verbose = verbose
-        @out     = out
+      # @param stop_grace [Numeric] seconds children get to exit after SIGTERM if run is left early
+      def initialize(limit:, verbose: false, out: $stdout, stop_grace: 5)
+        @limit      = [limit.to_i, 1].max
+        @verbose    = verbose
+        @out        = out
+        @stop_grace = stop_grace
       end
 
       # Yields each item and the IO to write its output to, in a forked child.
-      # A child that raises or exits non-zero counts as failed.
+      # A child that raises or exits non-zero counts as failed. If run raises
+      # (e.g. because the output cannot be written), the children still running
+      # are stopped.
       # @return [Integer] number of children that failed
       def run(items)
         @out.sync = true
@@ -30,6 +34,7 @@ module Oxidized
         running = {} # pipe reader => [child pid, output received so far]
         exiting = [] # pids of children whose pipe is closed but which have not been reaped yet
         failed  = 0
+        done    = false
         # SIGCHLD only wakes up IO.select below, which then reaps whatever has exited
         wakeup, wakeup_writer = IO.pipe
         previous_handler = trap('CHLD') { wakeup_writer.write_nonblock('.', exception: false) }
@@ -68,8 +73,8 @@ module Oxidized
             else
               reader.close
               running.delete reader
-              @out.write output
               exiting << pid
+              @out.write output
             end
           end
 
@@ -80,10 +85,45 @@ module Oxidized
             status
           end
         end
+        done = true
         failed
       ensure
+        # leaving early (e.g. the output could not be written): there is nobody left to
+        # deliver the children's output to, so stop them rather than leave them running
+        stop_children(running.values.map(&:first) + exiting, running.keys) unless done
         trap('CHLD', previous_handler || 'DEFAULT') if wakeup_writer
         [wakeup, wakeup_writer].each { |io| io&.close }
+      end
+
+      private
+
+      # Asks the children to stop, gives them a few seconds to exit, then kills
+      # those that are left, and reaps them all.
+      def stop_children(pids, readers)
+        readers.each(&:close)
+        signal_children 'TERM', pids
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + @stop_grace
+        until pids.empty? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+          pids = pids.reject { |pid| reaped? pid }
+          sleep 0.05 unless pids.empty?
+        end
+        signal_children 'KILL', pids
+        pids.each { |pid| reaped? pid, 0 } # killed, so this returns promptly
+      end
+
+      def signal_children(signal, pids)
+        pids.each do |pid|
+          Process.kill signal, pid
+        rescue Errno::ESRCH
+          nil # already gone
+        end
+      end
+
+      # reaps the child if it has exited (waits for it if flags is 0)
+      def reaped?(pid, flags=Process::WNOHANG)
+        !Process.waitpid(pid, flags).nil?
+      rescue Errno::ECHILD
+        true # already reaped
       end
     end
   end

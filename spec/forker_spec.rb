@@ -2,16 +2,48 @@ require_relative 'spec_helper'
 require 'stringio'
 require 'timeout'
 
+# output that fails like stdout whose reader has gone away (e.g. `oxs ... | head`)
+class BrokenOutput
+  def sync=(_value); end
+
+  def puts(*); end
+
+  def write(*)
+    raise Errno::EPIPE
+  end
+end
+
 describe Oxidized::Script::Forker do
   before do
     @out = StringIO.new
   end
 
   # fail instead of hanging if the parent loop never finishes
-  def run_forker(items, limit: 2, verbose: false, &block)
+  def run_forker(items, limit: 2, verbose: false, out: @out, stop_grace: 5, &block)
     Timeout.timeout(30) do
-      Oxidized::Script::Forker.new(limit: limit, verbose: verbose, out: @out).run(items, &block)
+      Oxidized::Script::Forker.new(limit: limit, verbose: verbose, out: out, stop_grace: stop_grace)
+                              .run(items, &block)
     end
+  end
+
+  # runs a fast and a busy child with output that cannot be written; returns the busy child's pid
+  def run_with_broken_output(stop_grace: 5, &busy)
+    pid_reader, pid_writer = IO.pipe
+    _ do
+      run_forker(%w[fast busy], out: BrokenOutput.new, stop_grace: stop_grace) do |item, io|
+        if item == 'busy'
+          pid_writer.puts Process.pid
+          busy.call
+        end
+        io.puts item
+      end
+    end.must_raise Errno::EPIPE
+    pid_writer.close
+    pid_reader.read.to_i
+  end
+
+  def assert_reaped(pid)
+    assert_raises(Errno::ECHILD, Errno::ESRCH) { Process.kill(0, pid) && Process.waitpid(pid, Process::WNOHANG) }
   end
 
   # every "start <item>" line must be followed by that item's lines only, up to its "end <item>" line
@@ -187,6 +219,25 @@ describe Oxidized::Script::Forker do
 
   it 'does not count a child that closes its pipe itself as failed' do
     _(run_forker(%w[a]) { |_item, io| io.close }).must_equal 0
+  end
+
+  it 'stops children that are still running when the output cannot be written' do
+    started = Time.now
+    pid = run_with_broken_output { sleep 30 }
+
+    _(Time.now - started).must_be :<, 5
+    assert_reaped pid
+  end
+
+  it 'kills children that ignore SIGTERM when the output cannot be written' do
+    started = Time.now
+    pid = run_with_broken_output(stop_grace: 0.3) do
+      trap('TERM', 'IGNORE')
+      sleep 30
+    end
+
+    _(Time.now - started).must_be :<, 5
+    assert_reaped pid
   end
 
   it 'runs no more than limit children at once' do
