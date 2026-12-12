@@ -1,0 +1,119 @@
+require_relative 'spec_helper'
+
+# stands in for an Oxidized input (ssh, telnet, ...); never opens a connection
+class FakeInput
+  def connect(_node)
+    @connected = true
+  end
+
+  def connected?
+    @connected == true
+  end
+
+  def connect_cli; end
+
+  def disconnect_cli; end
+end
+
+class FailingInput < FakeInput
+  def connect(_node)
+    raise 'connection refused'
+  end
+end
+
+# stands in for an Oxidized model: answers a command with "<command> output"
+FakeModel = Struct.new(:input) do
+  def cmd(command)
+    "#{command} output\n"
+  end
+end
+
+FakeNode = Struct.new(:auth, :input, :model)
+
+describe Oxidized::Script do
+  before do
+    Oxidized.asetus = Asetus.new(load: false)
+    @node = FakeNode.new({ username: 'source-user', password: 'source-pass' }, [FakeInput], FakeModel.new)
+  end
+
+  it 'runs a command on a node from the source' do
+    Oxidized::Nodes.expects(:new).with({ node: 'r1' }).returns([@node])
+
+    _(Oxidized::Script.new(host: 'r1').cmd('show version')).must_equal "show version output\n"
+  end
+
+  it 'builds the node from --model without using the source' do
+    Oxidized::Nodes.expects(:new).never
+    Oxidized::Node.expects(:new).with({ name: 'r1', model: 'ios' }).returns(@node)
+
+    Oxidized::Script.new(host: 'r1', model: 'ios')
+  end
+
+  it 'raises NoNode for a host that is not in the source' do
+    Oxidized::Nodes.stubs(:new).returns([])
+    # without corona, oxs does not try SNMP discovery; make sure it never does here
+    Oxidized::Script.any_instance.stubs(:require).with('corona').raises(LoadError)
+
+    assert_raises(Oxidized::Script::NoNode) { Oxidized::Script.new(host: 'r1') }
+  end
+
+  it 'rejects unknown options' do
+    err = assert_raises(Oxidized::Script::InvalidOption) { Oxidized::Script.new(host: 'r1', bogus: 1) }
+    _(err.message).must_match(/bogus/)
+  end
+
+  it 'overrides the credentials from the source' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1', username: 'user', password: 'pass')
+
+    _(@node.auth).must_equal({ username: 'user', password: 'pass' })
+  end
+
+  it 'sets the enable password, timeout and protocols in the configuration' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1', enable: 'secret', timeout: 7, protocols: 'telnet')
+
+    _(Oxidized.config.vars.enable).must_equal 'secret'
+    _(Oxidized.config.timeout).must_equal 7
+    _(Oxidized.config.input.default).must_equal 'telnet'
+  end
+
+  it 'adds the host and command to the output when verbose' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    output = Oxidized::Script.new(host: 'r1', verbose: true).cmd('show clock')
+
+    _(output).must_equal "## HOST - r1\n## OXS - show clock\nshow clock output\n"
+  end
+
+  it 'falls back to the next input when one fails' do
+    @node.input = [FailingInput, FakeInput]
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1')
+
+    _(@node.model.input).must_be_instance_of FakeInput
+  end
+
+  it 'stops at the first input that connects' do
+    @node.input = [FakeInput, FailingInput]
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1')
+
+    _(@node.model.input).must_be_instance_of FakeInput
+  end
+
+  it 'raises NoConnection with the reason for each failed input' do
+    @node.input = [FailingInput]
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    err = assert_raises(Oxidized::Script::NoConnection) { Oxidized::Script.new(host: 'r1') }
+
+    _(err.message).must_equal 'unable to connect'
+    _(err.node_error[FailingInput].message).must_equal 'connection refused'
+  end
+
+  it 'disconnects after running a block' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    FakeInput.any_instance.expects(:disconnect_cli)
+
+    Oxidized::Script.new(host: 'r1') { |oxs| _(oxs.cmd('show clock')).must_equal "show clock output\n" }
+  end
+end
