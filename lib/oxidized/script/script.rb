@@ -61,9 +61,6 @@ module Oxidized
       Oxidized.config.input.default = opts.delete :protocols if opts[:protocols]
       raise InvalidOption, "#{opts} not recognized" unless opts.empty?
 
-      # the node takes its timeout from the configuration when it is built
-      Oxidized.config.timeout = timeout if timeout
-
       @@oxi ||= false
       if not @@oxi
         Oxidized.mgr = Manager.new
@@ -87,6 +84,9 @@ module Oxidized
         raise NoNode, 'node not found' unless node
         @node = Node.new :name=>@host, :model=>node[:model]
       end
+      # Node has no writer for its timeout, which it resolves when it is built,
+      # giving a group or model timeout priority over the global one
+      @node.instance_variable_set(:@timeout, timeout) if timeout
       @node.auth[:username] = username if username
       @node.auth[:password] = password if password
       Oxidized.config.vars.enable = enable if enable
