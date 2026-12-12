@@ -28,12 +28,12 @@ FakeModel = Struct.new(:input) do
   end
 end
 
-FakeNode = Struct.new(:auth, :input, :model)
+FakeNode = Struct.new(:auth, :input, :model, :vars)
 
 describe Oxidized::Script do
   before do
     Oxidized.asetus = Asetus.new(load: false)
-    @node = FakeNode.new({ username: 'source-user', password: 'source-pass' }, [FakeInput], FakeModel.new)
+    @node = FakeNode.new({ username: 'source-user', password: 'source-pass' }, [FakeInput], FakeModel.new, {})
   end
 
   it 'runs a command on a node from the source' do
@@ -77,11 +77,19 @@ describe Oxidized::Script do
     _(Oxidized.config.has_key?('timeout')).must_equal false
   end
 
-  it 'sets the enable password and protocols in the configuration' do
+  it 'sets the enable password on the node, overriding the source and configuration' do
+    @node.vars['enable'] = 'from-source'
     Oxidized::Nodes.stubs(:new).returns([@node])
-    Oxidized::Script.new(host: 'r1', enable: 'secret', protocols: 'telnet')
+    Oxidized::Script.new(host: 'r1', enable: 'secret')
 
-    _(Oxidized.config.vars.enable).must_equal 'secret'
+    _(@node.vars['enable']).must_equal 'secret'
+    _(Oxidized.config.vars.has_key?('enable')).must_equal false
+  end
+
+  it 'sets the protocols in the configuration' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    Oxidized::Script.new(host: 'r1', protocols: 'telnet')
+
     _(Oxidized.config.input.default).must_equal 'telnet'
   end
 

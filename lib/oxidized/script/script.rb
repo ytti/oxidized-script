@@ -89,7 +89,8 @@ module Oxidized
       @node.instance_variable_set(:@timeout, timeout) if timeout
       @node.auth[:username] = username if username
       @node.auth[:password] = password if password
-      Oxidized.config.vars.enable = enable if enable
+      # node vars take priority over group, model and global vars
+      @node.vars['enable'] = enable if enable
       @model = @node.model
       @input = nil
       connect
