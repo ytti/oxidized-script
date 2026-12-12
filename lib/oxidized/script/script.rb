@@ -48,6 +48,7 @@ module Oxidized
     # @yieldreturn [self] if called in block, returns self and disconnnects session after exiting block
     # @return [void]
     def initialize opts, &block
+      opts        = opts.dup # leave the caller's hash alone
       @host       = opts.delete :host
       model       = opts.delete :model
       ostype      = opts.delete :ostype

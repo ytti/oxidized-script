@@ -65,6 +65,14 @@ describe Oxidized::Script do
     assert_raises(Oxidized::Script::NoNode) { Oxidized::Script.new(host: 'r1') }
   end
 
+  it "does not change the caller's options" do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+    opts = { host: 'r1', username: 'user', verbose: true }.freeze
+    Oxidized::Script.new(opts)
+
+    _(opts).must_equal({ host: 'r1', username: 'user', verbose: true })
+  end
+
   it 'rejects unknown options' do
     err = assert_raises(Oxidized::Script::InvalidOption) { Oxidized::Script.new(host: 'r1', bogus: 1) }
     _(err.message).must_match(/bogus/)
