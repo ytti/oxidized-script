@@ -74,6 +74,13 @@ Usage: oxs [options] hostname [command]
 
 ```
 
+The command is a single argument, so quote it if it contains spaces:
+`oxs r1 'show version'`. oxs uses only the first argument after the host (or
+after the options, when running on several nodes) and ignores the rest, so
+`oxs r1 show version` sends just `show`, and `oxs -g core r1 'show version'`
+sends `r1` to every node in the group. To send several commands, put them in a
+file and use `-x`.
+
 ### Known issues
 
 #### Output to a pipe that closes early
