@@ -69,6 +69,11 @@ describe Oxidized::Script do
     _(@node.auth).must_equal({ username: 'user', password: 'pass' })
   end
 
+  it 'sets the timeout before building the node' do
+    Oxidized::Nodes.expects(:new).with { Oxidized.config.timeout == 7 }.returns([@node])
+    Oxidized::Script.new(host: 'r1', timeout: 7)
+  end
+
   it 'sets the enable password, timeout and protocols in the configuration' do
     Oxidized::Nodes.stubs(:new).returns([@node])
     Oxidized::Script.new(host: 'r1', enable: 'secret', timeout: 7, protocols: 'telnet')

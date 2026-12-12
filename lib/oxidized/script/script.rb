@@ -61,6 +61,9 @@ module Oxidized
       Oxidized.config.input.default = opts.delete :protocols if opts[:protocols]
       raise InvalidOption, "#{opts} not recognized" unless opts.empty?
 
+      # the node takes its timeout from the configuration when it is built
+      Oxidized.config.timeout = timeout if timeout
+
       @@oxi ||= false
       if not @@oxi
         Oxidized.mgr = Manager.new
@@ -87,7 +90,6 @@ module Oxidized
       @node.auth[:username] = username if username
       @node.auth[:password] = password if password
       Oxidized.config.vars.enable = enable if enable
-      Oxidized.config.timeout = timeout if timeout
       @model = @node.model
       @input = nil
       connect
