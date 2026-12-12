@@ -74,6 +74,19 @@ Usage: oxs [options] hostname [command]
 
 ```
 
+### Known issues
+
+#### Output to a pipe that closes early
+
+When running on several nodes (`--group`, `--regex`, `--ostype` or `--nodes`),
+oxs prints each node's output as that node finishes. If stdout is a pipe whose
+reader exits early, e.g. `oxs -g core 'show run' | head`, oxs stops with a
+"Broken pipe" error, but nodes that are still running are not stopped: they
+finish their commands in the background and their output is lost. Avoid
+piping into commands that may exit before reading all the output, particularly
+when the commands change the configuration. Redirect to a file instead, e.g.
+`oxs -g core 'show run' > out.txt`.
+
 ### Library
 ```
 [fisakytt@lan-login1 ~]% cat moi42.b 
