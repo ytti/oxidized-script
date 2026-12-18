@@ -87,8 +87,7 @@ module Oxidized
       # Node has no writer for its timeout, which it resolves when it is built,
       # giving a group or model timeout priority over the global one
       @node.instance_variable_set(:@timeout, timeout) if timeout
-      @node.auth[:username] = username if username
-      @node.auth[:password] = password if password
+      override_credentials(username, password) if username || password
       # node vars take priority over group, model and global vars
       @node.vars['enable'] = enable if enable
       @model = @node.model
@@ -97,6 +96,17 @@ module Oxidized
       if block_given?
         yield self
         disconnect
+      end
+    end
+
+    # Oxidized with credentials lists (ytti/oxidized#3993) sets them with
+    # Node#credentials=, older versions with auth[:username] and auth[:password]
+    def override_credentials(username, password)
+      if @node.respond_to?(:credentials=)
+        @node.credentials = [[username || @node.username, password || @node.password]]
+      else
+        @node.auth[:username] = username if username
+        @node.auth[:password] = password if password
       end
     end
 

@@ -29,6 +29,8 @@ FakeModel = Struct.new(:input) do
 end
 
 FakeNode = Struct.new(:auth, :input, :model, :vars)
+# Oxidized with credentials lists: Node#credentials=, #username, #password
+FakeListNode = Struct.new(:credentials, :username, :password, :input, :model, :vars)
 
 describe Oxidized::Script do
   before do
@@ -67,6 +69,23 @@ describe Oxidized::Script do
     Oxidized::Script.new(host: 'r1', username: 'user', password: 'pass')
 
     _(@node.auth).must_equal({ username: 'user', password: 'pass' })
+  end
+
+  it 'overrides the credentials lists with Node#credentials=' do
+    node = FakeListNode.new([%w[source-user source-pass], %w[legacy legacy-pass]], 'source-user', 'source-pass',
+                            [FakeInput], FakeModel.new, {})
+    Oxidized::Nodes.stubs(:new).returns([node])
+    Oxidized::Script.new(host: 'r1', username: 'user', password: 'pass')
+
+    _(node.credentials).must_equal [%w[user pass]]
+  end
+
+  it 'keeps the configured password when only the username is given' do
+    node = FakeListNode.new([%w[source-user source-pass]], 'source-user', 'source-pass', [FakeInput], FakeModel.new, {})
+    Oxidized::Nodes.stubs(:new).returns([node])
+    Oxidized::Script.new(host: 'r1', username: 'user')
+
+    _(node.credentials).must_equal [%w[user source-pass]]
   end
 
   it 'sets the timeout on the node, overriding the configuration' do

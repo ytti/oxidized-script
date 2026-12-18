@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - require oxidized 0.38 or later (@nickhilliard)
+- -u/-p: with credentials lists in Oxidized (ytti/oxidized#3993), set the credentials with `Node#credentials=`; older Oxidized versions still use `auth[:username]` and `auth[:password]` (@kamahat)
 - oxs exits with a non-zero status when it fails.  It previously always
   exited 0, so scripts relying on that may need updating (@nickhilliard)
 - errors from individual nodes in group, regex, ostype or --nodes mode are printed to stderr instead of stdout (@nickhilliard)
