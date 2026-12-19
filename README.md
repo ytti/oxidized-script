@@ -81,6 +81,30 @@ after the options, when running on several nodes) and ignores the rest, so
 sends `r1` to every node in the group. To send several commands, put them in a
 file and use `-x`.
 
+### Multiple usernames and passwords
+
+In Oxidized 1.0.0 or later versions, `username` and `password` in the Oxidized
+configuration can be lists. If a device rejects the first username and
+password, Oxidized tries the second pair, and so on. This works with SSH and
+SCP only.
+
+If you give oxs `-u` or `-p`, it uses only the username and password from the
+command line and ignores the lists. If you give only one of the two, oxs takes
+the other one from the first pair in the configuration.
+
+For example, with this in the Oxidized configuration:
+
+```yaml
+username: [netops, admin]
+password: [netops-pw, admin-pw]
+```
+
+- `oxs r1 'show version'` logs in as `netops`. If r1 rejects that, it tries
+  `admin`.
+- `oxs -u backup -p backup-pw r1 'show version'` tries `backup` only.
+- `oxs -u admin r1 'show version'` tries `admin` with the password `netops-pw`
+  only, which is probably not what you want: give `-p` as well.
+
 ### Known issues
 
 #### Output to a pipe that closes early
