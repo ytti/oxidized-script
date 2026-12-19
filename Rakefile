@@ -12,7 +12,7 @@ rescue LoadError
   end
 end
 
-gemspec = eval(File.read(Dir['*.gemspec'].first))
+gemspec = Gem::Specification.load(Dir['*.gemspec'].first)
 gemfile = [gemspec.name, gemspec.version].join('-') + '.gem'
 
 desc 'Validate gemspec'
@@ -32,13 +32,8 @@ task :test do
   end
 end
 
-desc 'Install gem'
-task install: :build do
-  system "sudo -Es sh -c 'umask 022; gem install gems/#{gemfile}'"
-end
-
-desc 'Normalise file permissions'
-task build: :chmod
+# normalise file permissions before bundler's build task packages the gem
+Rake::Task['build'].enhance [:chmod]
 
 desc 'Remove gems'
 task :clean do
@@ -47,12 +42,19 @@ end
 
 desc 'Tag the release'
 task :tag do
-  system "git tag #{gemspec.version}"
+  sh "git tag -a #{gemspec.version} -m 'Release #{gemspec.version}'"
 end
 
-desc 'Push to rubygems'
-task push: :tag do
-  system "gem push pkg/#{gemfile}"
+desc 'Push the built gem to rubygems'
+task :push do
+  sh "gem push pkg/#{gemfile}"
+end
+
+# bundler/gem_tasks would tag "v<version>"; oxidized-script tags without the "v"
+Rake::Task['release'].clear
+desc 'Disabled: use rake build, tag and push'
+task :release do
+  abort "To release #{gemspec.version}: rake build tag push, then git push origin #{gemspec.version}"
 end
 
 desc 'Normalise file permissions'
