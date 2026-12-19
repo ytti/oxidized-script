@@ -46,8 +46,8 @@ Dependencies are managed with Bundler. Prefix commands with `bundle exec`.
 ```bash
 bundle install
 
-bundle exec rake              # default task: run the test suite (minitest)
-bundle exec rubocop           # lint / style (run separately; not part of rake)
+bundle exec rake              # default task: RuboCop, then the test suite (minitest)
+bundle exec rubocop           # RuboCop only
 bundle exec bin/oxs --help    # run oxs locally
 ```
 
@@ -181,6 +181,6 @@ than guessing.
 - Branch names may be prefixed with the issue number (e.g.
   `1234-short-description`).
 - Keep commits small and messages descriptive; they appear in the pull request.
-- Before opening a PR: `bundle exec rubocop` and `bundle exec rake test` must
+- Before opening a PR: `bundle exec rake` (RuboCop and the tests) must
   pass, and the [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
   checklist should be addressed.

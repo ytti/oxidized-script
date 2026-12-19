@@ -1,6 +1,17 @@
 require 'bundler/gem_tasks'
 require 'rake/testtask'
 
+# Integrate Rubocop if available
+begin
+  require 'rubocop/rake_task'
+
+  RuboCop::RakeTask.new
+rescue LoadError
+  task :rubocop do
+    puts 'Install rubocop to run its rake tasks'
+  end
+end
+
 gemspec = eval(File.read(Dir['*.gemspec'].first))
 gemfile = [gemspec.name, gemspec.version].join('-') + '.gem'
 
@@ -57,4 +68,4 @@ task :chmod do
   dirs.sort.uniq.each { |dir| File.chmod(0o0755, dir) }
 end
 
-task default: :test
+task default: [:rubocop, :test]
