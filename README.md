@@ -105,17 +105,15 @@ password: [netops-pw, admin-pw]
 - `oxs -u admin r1 'show version'` tries `admin` with the password `netops-pw`
   only, which is probably not what you want: give `-p` as well.
 
-### Known issues
+### Output to a pipe that closes early
 
-#### Output to a pipe that closes early
-
-When running on several nodes (`--group`, `--regex`, `--ostype` or `--nodes`),
-oxs prints each node's output as that node finishes. If stdout is a pipe whose
-reader exits early, e.g. `oxs -g core 'show run' | head`, oxs stops with a
-"Broken pipe" error, but nodes that are still running are not stopped: they
-finish their commands in the background and their output is lost. Avoid
-piping into commands that may exit before reading all the output, particularly
-when the commands change the configuration. Redirect to a file instead, e.g.
+When oxs runs on several nodes (`--group`, `--regex`, `--ostype` or
+`--nodes`), it prints each node's output when that node finishes. If you pipe
+the output into a command that exits before reading all of it, for example
+`oxs -g core 'show run' | head`, oxs stops with a "Broken pipe" error. It also
+stops the nodes that are still running, even if they are part of the way
+through their commands. Do not pipe the output into such a command when the
+commands change the configuration. Write it to a file instead, for example
 `oxs -g core 'show run' > out.txt`.
 
 ### Library
