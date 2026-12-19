@@ -124,8 +124,17 @@ module Oxidized
       @input = @node.model.input
       err = NoConnection.new
       err.node_error = node_error
-      raise err, 'unable to connect' unless @input.connected?
+      raise err, connect_error_message(node_error) unless @input.connected?
       @input.connect_cli
+    end
+
+    # "unable to connect", then why each input failed, e.g.
+    #   ssh: Net::SSH::AuthenticationFailed: admin
+    def connect_error_message(node_error)
+      reasons = node_error.map do |input, error|
+        "\n  #{input.to_s.split('::').last.downcase}: #{error.class}: #{error.message}"
+      end
+      "unable to connect#{reasons.join}"
     end
   end
 end

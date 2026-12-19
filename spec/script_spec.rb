@@ -21,6 +21,12 @@ class FailingInput < FakeInput
   end
 end
 
+class TimingOutInput < FakeInput
+  def connect(_node)
+    raise Timeout::Error, 'execution expired'
+  end
+end
+
 # stands in for an Oxidized model: answers a command with "<command> output"
 FakeModel = Struct.new(:input) do
   def cmd(command)
@@ -136,11 +142,15 @@ describe Oxidized::Script do
   end
 
   it 'raises NoConnection with the reason for each failed input' do
-    @node.input = [FailingInput]
+    @node.input = [FailingInput, TimingOutInput]
     Oxidized::Nodes.stubs(:new).returns([@node])
     err = assert_raises(Oxidized::Script::NoConnection) { Oxidized::Script.new(host: 'r1') }
 
-    _(err.message).must_equal 'unable to connect'
+    _(err.message).must_equal <<~MESSAGE.chomp
+      unable to connect
+        failinginput: RuntimeError: connection refused
+        timingoutinput: Timeout::Error: execution expired
+    MESSAGE
     _(err.node_error[FailingInput].message).must_equal 'connection refused'
   end
 
