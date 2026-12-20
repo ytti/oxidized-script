@@ -1,9 +1,10 @@
 ## Pre-Request Checklist
 <!-- Not all items apply to each PR, but a great PR addresses all applicable items. -->
+<!-- After submitting the pull request, check that all GitHub CI checks pass. -->
 
-- [ ] Passes rubocop code analysis (try `rubocop --auto-correct`)
-- [ ] Tests added or adapted (try `rake test`)
-- [ ] Changes are reflected in the documentation
+- [ ] Passes RuboCop and the tests: run `bundle exec rake`, which runs both (`rubocop -a` fixes many offences)
+- [ ] Tests added or adapted
+- [ ] Changes are reflected in the documentation, including the copy of `oxs --help` in README.md when options change
 - [ ] User-visible changes appended to [CHANGELOG.md](/CHANGELOG.md)
 
 ## Description

@@ -7,7 +7,6 @@ inherit_mode:
 plugins:
   - rubocop-rake
   - rubocop-minitest
-  - rubocop-sequel
 
 AllCops:
   NewCops: enable
