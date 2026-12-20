@@ -23,16 +23,18 @@ module Oxidized
           end
         end
 
+        # Only these fields: a node also holds its credentials (auth, vars) and
+        # Oxidized's internal state, which should not be printed.
+        FIELDS = [:ip, :group, :model, :input, :timeout].freeze
+
         def nodes
           out = ''
           Nodes.new.each do |node|
             out += "#{node.name}:\n"
-            node.instance_variables.each do |var|
-              name  = var.to_s[1..-1]
-              next if name == 'name'
-              value = node.instance_variable_get var
-              value = value.class if name == 'model'
-              out += "  %10s => %s\n" % [name, value.to_s]
+            FIELDS.each do |field|
+              value = node.public_send field
+              value = value.class if field == :model
+              out += "  %10s => %s\n" % [field, value.to_s]
             end
           end
           out

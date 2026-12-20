@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when the output cannot be written while running on several nodes (e.g. `oxs -g core 'show run' | head`), oxs stops the nodes that are still running instead of leaving them running in the background (@nickhilliard)
 - "unable to connect" is followed by the reason each input (ssh, telnet, ...) failed, e.g. a refused connection or a rejected login (@nickhilliard)
 - Oxidized::Script.new no longer empties the options hash it is given (@nickhilliard)
+- --list-nodes no longer prints each node's password and other internal variables: it lists only the IP address, group, model, inputs and timeout (@nickhilliard)
 
 ## [0.7.0 - 2025-01-21]
 
