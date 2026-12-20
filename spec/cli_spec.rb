@@ -10,6 +10,13 @@ FakeScript = Struct.new(:host) do
   end
 end
 
+# stand in for Oxidized models, whose class names are the model names
+module FakeModels
+  IOS = Class.new
+  IOSXR = Class.new
+  JunOS = Class.new
+end
+
 describe Oxidized::Script::CLI do
   before do
     @argv = ARGV.dup
@@ -28,12 +35,14 @@ describe Oxidized::Script::CLI do
     Oxidized::Script::CLI.new
   end
 
-  # the node source: core1 and core2 in group core, edge1 in group edge
+  # the node source: core1 (ios) and core2 (junos) in group core, edge1 (ios)
+  # and edge2 (iosxr) in group edge
   def stub_source
     node = Struct.new(:name, :group, :model)
-    Oxidized::Nodes.stubs(:new).returns([node.new('core1', 'core', 'IOS'),
-                                         node.new('core2', 'core', 'JunOS'),
-                                         node.new('edge1', 'edge', 'IOS')])
+    Oxidized::Nodes.stubs(:new).returns([node.new('core1', 'core', FakeModels::IOS.new),
+                                         node.new('core2', 'core', FakeModels::JunOS.new),
+                                         node.new('edge1', 'edge', FakeModels::IOS.new),
+                                         node.new('edge2', 'edge', FakeModels::IOSXR.new)])
   end
 
   def stub_devices(*hosts, failing: [])
@@ -112,11 +121,32 @@ describe Oxidized::Script::CLI do
     end
 
     it 'selects hosts by --regex' do
-      assert_output("core2\nedge1\n") { assert_raises(SystemExit) { cli('--dryrun', '--regex', '2$|^edge') } }
+      assert_output("core2\nedge1\nedge2\n") { assert_raises(SystemExit) { cli('--dryrun', '--regex', '2$|^edge') } }
     end
 
     it 'selects hosts by --ostype, ignoring case' do
-      assert_output("core1\nedge1\n") { assert_raises(SystemExit) { cli('--dryrun', '--ostype', 'ios') } }
+      assert_output("core1\nedge1\n") { assert_raises(SystemExit) { cli('--dryrun', '--ostype', 'IOS') } }
+    end
+
+    it 'matches --ostype against the whole model name only' do
+      assert_output("edge2\n") { assert_raises(SystemExit) { cli('--dryrun', '--ostype', 'iosxr') } }
+      assert_output('') { assert_raises(SystemExit) { cli('--dryrun', '--ostype', 'os') } }
+    end
+
+    it 'treats --ostype as a model name, not a regex' do
+      assert_output('') { assert_raises(SystemExit) { cli('--dryrun', '--ostype', 'ios|junos') } }
+    end
+
+    it 'selects several models with --ostype repeated or comma-separated' do
+      assert_output("core1\ncore2\nedge1\n") do
+        assert_raises(SystemExit) { cli('--dryrun', '-o', 'ios', '-o', 'junos') }
+      end
+      assert_output("core2\nedge2\n") { assert_raises(SystemExit) { cli('--dryrun', '-o', ' junos, iosxr ') } }
+    end
+
+    it 'refuses --ostype without any model names' do
+      err = assert_raises(Oxidized::Script::CLI::CLIError) { cli('--ostype', ',', 'show') }
+      _(err.message).must_equal '--ostype given without any model names'
     end
 
     it 'combines --group and --ostype' do

@@ -54,7 +54,8 @@ module Oxidized
           exit 0
         else
           raise CLIError, '--nodes given without any node names' if @opts.nodes? and @nodes.empty?
-          if @nodes.any? and (@group or @regex or @ostype)
+          raise CLIError, '--ostype given without any model names' if @opts.ostype? and @ostypes.empty?
+          if @nodes.any? and (@group or @regex or @ostypes.any?)
             raise CLIError, '--nodes cannot be combined with --group, --regex or --ostype'
           end
           if @dryrun and not multi_host?
@@ -93,7 +94,7 @@ module Oxidized
             exit
           end
           opt.string '-m', '--model',     'host model (ios, junos, etc), otherwise discovered from Oxidized source'
-          opt.string '-o', '--ostype',    'OS Type (ios, junos, etc)'
+          opt.array '-o', '--ostype',     'comma-separated list of models (ios, junos, etc), can be repeated'
           opt.string '-x', '--commands',  'commands file to be sent'
           opt.string '-u', '--username',  'username to use'
           opt.string '-p', '--password',  'password to use'
@@ -122,7 +123,8 @@ module Oxidized
           end
         end
         @group = opts[:group]
-        @ostype = opts[:ostype]
+        # model names as in the Oxidized configuration, which ignores case
+        @ostypes = opts[:ostype].map { |ostype| ostype.strip.downcase }.reject(&:empty?).uniq
         @threads = opts[:threads]
         @verbose = opts[:verbose]
         @dryrun = opts[:dryrun]
@@ -132,7 +134,7 @@ module Oxidized
       end
 
       def multi_host?
-        @group or @regex or @ostype or @nodes.any?
+        @group or @regex or @ostypes.any? or @nodes.any?
       end
 
       def connect
@@ -181,8 +183,8 @@ module Oxidized
         if @group
           puts " - in group: #{@group}" if @verbose
         end
-        if @ostype
-          puts " - (and) matching ostype: #{@ostype}" if @verbose
+        if @ostypes.any?
+          puts " - (and) of model: #{@ostypes.join(', ')}" if @verbose
         end
         if @regex
           puts " - (and) matching: #{@regex}" if @verbose
@@ -196,10 +198,12 @@ module Oxidized
             puts " ... checking if #{node.name} in group: #{@group}, node group is: #{node.group}" if loop_verbose
             next unless @group == node.group
           end
-          if @ostype
-            msg = " ... checking if #{node.name} matching ostype: #{@ostype}, node ostype is: #{node.model.to_s}"
+          if @ostypes.any?
+            # Oxidized finds a model's class by its name, ignoring case: IOS for ios
+            model = node.model.class.name.split('::').last.downcase
+            msg = " ... checking if #{node.name} is of model: #{@ostypes.join(', ')}, node model is: #{model}"
             puts msg if loop_verbose
-            next unless node.model.to_s.match(/#{@ostype}/i)
+            next unless @ostypes.include?(model)
           end
           if @regex
             puts " ... checking if if #{node.name} matching: #{@regex}" if loop_verbose

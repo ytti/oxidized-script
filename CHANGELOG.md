@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - require oxidized 0.38 or later, up to and including 1.x (@nickhilliard)
+- -o/--ostype selects nodes whose model is exactly the one given, ignoring case: ios no longer also matches iosxr, and it is no longer a regular expression. Give several models separated by commas or by repeating -o, e.g. -o ios,iosxr (@nickhilliard)
 - -u/-p: with credentials lists in Oxidized (ytti/oxidized#3993), set the credentials with `Node#credentials=`; older Oxidized versions still use `auth[:username]` and `auth[:password]` (@kamahat)
 - oxs exits with a non-zero status when it fails.  It previously always
   exited 0, so scripts relying on that may need updating (@nickhilliard)

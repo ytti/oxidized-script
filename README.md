@@ -50,7 +50,7 @@ Usage: oxs [options] hostname [command]
        oxs [options] {-g group | -n nodes | --regex regex | -o ostype} [command]
     -h, --help       show usage
     -m, --model      host model (ios, junos, etc), otherwise discovered from Oxidized source
-    -o, --ostype     OS Type (ios, junos, etc)
+    -o, --ostype     comma-separated list of models (ios, junos, etc), can be repeated
     -x, --commands   commands file to be sent
     -u, --username   username to use
     -p, --password   password to use
