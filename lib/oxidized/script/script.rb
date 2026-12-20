@@ -37,29 +37,26 @@ module Oxidized
     # @param [Hash] opts options for Oxidized::Script
     # @option opts [String]  :host      @hostname or ip address for Oxidized::Node
     # @option opts [String]  :model     node model (ios, junos etc) if defined, nodes are not loaded from source
-    # @option opts [String]  :ostype	OS Type (ios, junos, etc)
-    # @option opts [Fixnum]  :timeout   oxidized timeout
+    # @option opts [Integer] :timeout   timeout in seconds
     # @option opts [String]  :username  username for login
-    # @option opts [String]  :passsword password for login
+    # @option opts [String]  :password  password for login
     # @option opts [String]  :enable    enable password to use
     # @option opts [String]  :community community to use for discovery
-    # @option opts [String]  :protocols protocols to use to connect, default "ssh ,telnet"
+    # @option opts [String]  :protocols protocols to use to connect, default "ssh, telnet"
     # @option opts [boolean] :verbose   extra output, e.g. show command given in output
     # Oxidized loads its configuration on first use. To load it differently,
     # call Oxidized::Config.load before creating the object.
-    # @yieldreturn [self] if called in block, returns self and disconnnects session after exiting block
+    # @yieldreturn [self] if called in block, returns self and disconnects the session after the block
     # @return [void]
     def initialize opts, &block
       opts        = opts.dup # leave the caller's hash alone
       @host       = opts.delete :host
       model       = opts.delete :model
-      ostype      = opts.delete :ostype
       timeout     = opts.delete :timeout
       username    = opts.delete :username
       password    = opts.delete :password
       enable      = opts.delete :enable
       community   = opts.delete :community
-      group       = opts.delete :group
       @verbose    = opts.delete :verbose
       protocols   = opts.delete :protocols
       raise InvalidOption, "#{opts} not recognized" unless opts.empty?

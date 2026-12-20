@@ -51,22 +51,22 @@ Usage: oxs [options] hostname [command]
     -h, --help       show usage
     -m, --model      host model (ios, junos, etc), otherwise discovered from Oxidized source
     -o, --ostype     comma-separated list of models (ios, junos, etc), can be repeated
-    -x, --commands   commands file to be sent
+    -x, --commands   file of commands to send, one per line; - reads standard input
     -u, --username   username to use
     -p, --password   password to use
-    -t, --timeout    timeout value to use
+    -t, --timeout    timeout in seconds
     -e, --enable     enable password to use
     -c, --community  snmp community to use for discovery
-    -g, --group      group to run commands on (ios, junos, etc), specified in oxidized db
+    -g, --group      group of nodes to run commands on, as in the Oxidized source
     -n, --nodes      comma-separated list of nodes to run commands on, can be repeated
-    -r, --threads    specify amount of threads to use for running group
-    --regex          run on all hosts that match the regexp
-    --dryrun         do a dry run on either groups or regexp to find matching hosts
+    -r, --threads    number of nodes to run commands on at the same time
+    --regex          run on the nodes whose name matches this regular expression
+    --dryrun         list the nodes the command would be run on, without running it
     --protocols      protocols to use, default "ssh, telnet"
-    --no-trim        Dont trim newlines and whitespace when running commands
+    --no-trim        don't remove the newline from the end of each command in the -x file
     -v, --verbose    verbose output, e.g. show commands sent
-    -d, --debug      turn on debugging
-    --terse          display clean output
+    -d, --debug      show a backtrace when oxs fails
+    --terse          with --list-nodes, list only the node names
     --list-models    list supported models
     --list-nodes     list nodes in oxidized source
 [fisakytt@lan-login1 ~]% 

@@ -95,22 +95,22 @@ module Oxidized
           end
           opt.string '-m', '--model',     'host model (ios, junos, etc), otherwise discovered from Oxidized source'
           opt.array '-o', '--ostype',     'comma-separated list of models (ios, junos, etc), can be repeated'
-          opt.string '-x', '--commands',  'commands file to be sent'
+          opt.string '-x', '--commands',  'file of commands to send, one per line; - reads standard input'
           opt.string '-u', '--username',  'username to use'
           opt.string '-p', '--password',  'password to use'
-          opt.int '-t', '--timeout',   'timeout value to use'
+          opt.int '-t', '--timeout',   'timeout in seconds'
           opt.string '-e', '--enable',    'enable password to use'
           opt.string '-c', '--community', 'snmp community to use for discovery'
-          opt.string '-g', '--group',     'group to run commands on (ios, junos, etc), specified in oxidized db'
+          opt.string '-g', '--group',     'group of nodes to run commands on, as in the Oxidized source'
           opt.array '-n', '--nodes',      'comma-separated list of nodes to run commands on, can be repeated'
-          opt.int '-r', '--threads',   'specify amount of threads to use for running group', default: '1'
-          opt.string       '--regex',    'run on all hosts that match the regexp'
-          opt.on       '--dryrun',    'do a dry run on either groups or regexp to find matching hosts'
+          opt.int '-r', '--threads',   'number of nodes to run commands on at the same time', default: 1
+          opt.string       '--regex',    'run on the nodes whose name matches this regular expression'
+          opt.on       '--dryrun',    'list the nodes the command would be run on, without running it'
           opt.string       '--protocols','protocols to use, default "ssh, telnet"'
-          opt.on       '--no-trim',   'Dont trim newlines and whitespace when running commands'
+          opt.on       '--no-trim',   "don't remove the newline from the end of each command in the -x file"
           opt.on '-v',  '--verbose',   'verbose output, e.g. show commands sent'
-          opt.on '-d',  '--debug',     'turn on debugging'
-          opt.on       '--terse',     'display clean output'
+          opt.on '-d',  '--debug',     'show a backtrace when oxs fails'
+          opt.on       '--terse',     'with --list-nodes, list only the node names'
 
           cmds.each do |cmd|
             if cmd[:class].respond_to? :cmdline

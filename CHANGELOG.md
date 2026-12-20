@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - require oxidized 1.x (@nickhilliard)
+- Oxidized::Script no longer accepts the :ostype and :group options, which it ignored; passing them raises InvalidOption (@nickhilliard)
 - -o/--ostype selects nodes whose model is exactly the one given, ignoring case: ios no longer also matches iosxr, and it is no longer a regular expression. Give several models separated by commas or by repeating -o, e.g. -o ios,iosxr (@nickhilliard)
 - -u/-p: with credentials lists in Oxidized (ytti/oxidized#3993), set the credentials with `Node#credentials=`; older Oxidized versions still use `auth[:username]` and `auth[:password]` (@kamahat)
 - oxs exits with a non-zero status when it fails.  It previously always
@@ -38,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Oxidized::Script.new no longer empties the options hash it is given (@nickhilliard)
 - --list-nodes no longer prints each node's password and other internal variables: it lists only the IP address, group, model, inputs and timeout (@nickhilliard)
 - --protocols is set on a per-node basis. I.e. it overrides the value set for the group or model.  An unknown protocol is reported as such (@nickhilliard)
+- --help: the descriptions of -g, -t, -r, -x, --regex, --dryrun, --no-trim, -d and --terse say what the options actually do (@nickhilliard)
 
 ## [0.7.0 - 2025-01-21]
 

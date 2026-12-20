@@ -100,6 +100,13 @@ describe Oxidized::Script do
     _(opts).must_equal({ host: 'r1', username: 'user', verbose: true })
   end
 
+  it 'rejects :ostype and :group, which it used to accept and ignore' do
+    Oxidized::Nodes.stubs(:new).returns([@node])
+
+    _ { Oxidized::Script.new(host: 'r1', ostype: 'ios') }.must_raise Oxidized::Script::InvalidOption
+    _ { Oxidized::Script.new(host: 'r1', group: 'core') }.must_raise Oxidized::Script::InvalidOption
+  end
+
   it 'rejects unknown options' do
     err = assert_raises(Oxidized::Script::InvalidOption) { Oxidized::Script.new(host: 'r1', bogus: 1) }
     _(err.message).must_match(/bogus/)

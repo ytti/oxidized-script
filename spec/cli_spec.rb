@@ -56,6 +56,10 @@ describe Oxidized::Script::CLI do
   end
 
   describe 'option parsing' do
+    it 'runs on one node at a time by default' do
+      _(cli('-n', 'a,b', 'show').instance_variable_get(:@threads)).must_equal 1
+    end
+
     it 'lists the commands (--list-models, --list-nodes) in name order' do
       names = Oxidized::Script::CLI.allocate.send(:load_dynamic).map { |cmd| cmd[:name] }
 
