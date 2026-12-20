@@ -47,8 +47,6 @@ module Oxidized
     # @option opts [boolean] :verbose   extra output, e.g. show command given in output
     # Oxidized loads its configuration on first use. To load it differently,
     # call Oxidized::Config.load before creating the object.
-    # :protocols is written to Oxidized's global configuration, so it applies to
-    # the whole process.
     # @yieldreturn [self] if called in block, returns self and disconnnects session after exiting block
     # @return [void]
     def initialize opts, &block
@@ -63,7 +61,7 @@ module Oxidized
       community   = opts.delete :community
       group       = opts.delete :group
       @verbose    = opts.delete :verbose
-      Oxidized.config.input.default = opts.delete :protocols if opts[:protocols]
+      protocols   = opts.delete :protocols
       raise InvalidOption, "#{opts} not recognized" unless opts.empty?
 
       @@oxi ||= false
@@ -92,6 +90,8 @@ module Oxidized
       # Node has no writer for its timeout, which it resolves when it is built,
       # giving a group or model timeout priority over the global one
       @node.instance_variable_set(:@timeout, timeout) if timeout
+      # the same for its inputs
+      @node.instance_variable_set(:@input, inputs(protocols)) if protocols
       override_credentials(username, password) if username || password
       # node vars take priority over group, model and global vars
       @node.vars['enable'] = enable if enable
@@ -101,6 +101,20 @@ module Oxidized
       if block_given?
         yield self
         disconnect
+      end
+    end
+
+    # the input classes for protocols such as "ssh, telnet", loaded as
+    # Oxidized::Node loads them
+    def inputs(protocols)
+      names = protocols.split(',').map(&:strip).reject(&:empty?)
+      raise InvalidOption, 'no protocols given' if names.empty?
+
+      names.map do |name|
+        unless Oxidized.mgr.input[name]
+          Oxidized.mgr.add_input(name) || raise(InvalidOption, "protocol #{name} not found")
+        end
+        Oxidized.mgr.input[name]
       end
     end
 

@@ -139,6 +139,3 @@ Vlan    Mac Address       Type        Ports
 Oxidized loads its configuration (`~/.config/oxidized/config`, or
 `$OXIDIZED_HOME/config`) when it is first used. To load it differently, call
 `Oxidized::Config.load` yourself before creating the object.
-
-Oxidized keeps its configuration in one global object, so `:protocols` applies
-to the whole process, not just to one `Oxidized::Script` object.

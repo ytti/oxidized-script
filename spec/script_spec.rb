@@ -35,6 +35,13 @@ FakeModel = Struct.new(:input) do
 end
 
 FakeNode = Struct.new(:auth, :input, :model, :vars)
+
+# stands in for Oxidized::Manager: knows the telnet input, which it loads on request
+FakeManager = Struct.new(:input) do
+  def add_input(name)
+    input[name] = TimingOutInput if name == 'telnet'
+  end
+end
 # Oxidized with credentials lists: Node#credentials=, #username, #password
 FakeListNode = Struct.new(:credentials, :username, :password, :input, :model, :vars)
 
@@ -139,11 +146,34 @@ describe Oxidized::Script do
     _(Oxidized.config.vars.has_key?('enable')).must_equal false
   end
 
-  it 'sets the protocols in the configuration' do
-    Oxidized::Nodes.stubs(:new).returns([@node])
-    Oxidized::Script.new(host: 'r1', protocols: 'telnet')
+  describe 'with :protocols' do
+    before do
+      Oxidized::Nodes.stubs(:new).returns([@node])
+      Oxidized.stubs(:mgr).returns(FakeManager.new({ 'ssh' => FakeInput }))
+      Oxidized::Script.any_instance.stubs(:connect)
+    end
 
-    _(Oxidized.config.input.default).must_equal 'telnet'
+    it 'sets the inputs on the node, loading those not loaded yet' do
+      oxs = Oxidized::Script.new(host: 'r1', protocols: ' ssh, telnet ')
+
+      _(oxs.instance_variable_get(:@node).instance_variable_get(:@input)).must_equal [FakeInput, TimingOutInput]
+    end
+
+    it 'leaves the global configuration alone' do
+      Oxidized::Script.new(host: 'r1', protocols: 'telnet')
+
+      _(Oxidized.config.has_key?('input')).must_equal false
+    end
+
+    it 'rejects an unknown protocol' do
+      err = assert_raises(Oxidized::Script::InvalidOption) { Oxidized::Script.new(host: 'r1', protocols: 'ssh,nosuch') }
+      _(err.message).must_equal 'protocol nosuch not found'
+    end
+
+    it 'rejects an empty list' do
+      err = assert_raises(Oxidized::Script::InvalidOption) { Oxidized::Script.new(host: 'r1', protocols: ' , ') }
+      _(err.message).must_equal 'no protocols given'
+    end
   end
 
   it 'adds the host and command to the output when verbose' do
