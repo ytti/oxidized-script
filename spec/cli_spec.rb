@@ -56,6 +56,13 @@ describe Oxidized::Script::CLI do
   end
 
   describe 'option parsing' do
+    it 'lists the commands (--list-models, --list-nodes) in name order' do
+      names = Oxidized::Script::CLI.allocate.send(:load_dynamic).map { |cmd| cmd[:name] }
+
+      _(names).must_equal names.sort
+      _(names).must_include 'list-nodes'
+    end
+
     it 'prints the usage for --help and exits' do
       assert_output(/Usage: oxs/) { assert_raises(SystemExit) { cli('--help') } }
     end

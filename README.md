@@ -67,8 +67,8 @@ Usage: oxs [options] hostname [command]
     -v, --verbose    verbose output, e.g. show commands sent
     -d, --debug      turn on debugging
     --terse          display clean output
-    --list-nodes     list nodes in oxidized source
     --list-models    list supported models
+    --list-nodes     list nodes in oxidized source
 [fisakytt@lan-login1 ~]% 
 
 

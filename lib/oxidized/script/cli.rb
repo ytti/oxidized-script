@@ -173,7 +173,9 @@ module Oxidized
           desc = cmd.const_get :Description
           cmds << { class: cmd, name: name, description: desc }
         end
-        cmds
+        # Module#constants has no fixed order, so --help would list the commands in
+        # an order that can change with unrelated code changes
+        cmds.sort_by { |cmd| cmd[:name] }
       end
 
       def get_hosts
