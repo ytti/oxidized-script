@@ -25,7 +25,7 @@ Gem::Specification.new do |s|
 
   # Development dependencies mostly follow oxidized's oxidized.gemspec.
   s.add_development_dependency 'minitest',         '>= 5.18', '<7'
-  s.add_development_dependency 'mocha',            '>= 2.1', '<4'
+  s.add_development_dependency 'mocha',            '>= 2.1', '< 5'
   s.add_development_dependency 'rake',             '~> 13.0'
   s.add_development_dependency 'rubocop',          '~> 1.93.0'
   s.add_development_dependency 'rubocop-minitest', '~> 0.41.0'
